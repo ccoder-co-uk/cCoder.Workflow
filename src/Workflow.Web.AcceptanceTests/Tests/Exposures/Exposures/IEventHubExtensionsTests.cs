@@ -36,6 +36,27 @@ namespace cCoder.Core.Services.Tests.Workflow.Exposures;
 public sealed partial class IEventHubExtensionsTests
 {
     [Fact]
+    public void WebWorkflowEventListening_DoesNotClaimQueuedInstances()
+    {
+        Mock<IEventHub> eventHubMock = new();
+
+        eventHubMock.Object.ListenToWorkflowEvents(
+            includeQueuedInstanceExecution: false);
+
+        eventHubMock.Invocations
+            .Where(invocation =>
+                invocation.Method.GetGenericArguments().Length > 1 &&
+                invocation.Method.GetGenericArguments()[1] ==
+                    typeof(IWorkflowInstanceAggregationService))
+            .Should()
+            .BeEmpty();
+        eventHubMock.Invocations
+            .Should()
+            .Contain(invocation =>
+                (string)invocation.Arguments[0] == "scheduled_task_execute");
+    }
+
+    [Fact]
     public void WorkflowEventStartup_WhenInspected_IsExposedFromIEventHubExtensions()
     {
         // Given

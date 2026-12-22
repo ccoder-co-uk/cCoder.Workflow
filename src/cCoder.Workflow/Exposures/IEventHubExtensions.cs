@@ -31,7 +31,9 @@ public static partial class IEventHubExtensions
     private static readonly ConditionalWeakTable<IEventHub, object> ListeningEventHubs = new();
     private static readonly object ListeningEventHubsLock = new();
 
-    public static IEventHub ListenToWorkflowEvents(this IEventHub eventHub)
+    public static IEventHub ListenToWorkflowEvents(
+        this IEventHub eventHub,
+        bool includeQueuedInstanceExecution = true)
     {
         ArgumentNullException.ThrowIfNull(argument: eventHub);
 
@@ -51,7 +53,11 @@ public static partial class IEventHubExtensions
         ListenToPackageEvents(eventHub: eventHub);
         ListenToWorkflowTriggerEvents(eventHub: eventHub);
         ListenToScheduledTaskExecuteEvents(eventHub: eventHub);
-        ListenToQueuedFlowInstanceExecuteEvents(eventHub: eventHub);
+
+        if (includeQueuedInstanceExecution)
+        {
+            ListenToQueuedFlowInstanceExecuteEvents(eventHub: eventHub);
+        }
 
         return eventHub;
     }
